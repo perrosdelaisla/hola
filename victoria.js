@@ -20,10 +20,10 @@
  *   s9  datos cliente · s10/s11 confirmación reserva · s12 confirmación final
  */
 
-import { normalizar }                        from "./victoria-utils.js?v=77";
-import { detectarZona }                      from "./victoria-zones.js?v=77";
-import { detectarCuadros, detectarLateral }  from "./victoria-dictionaries.js?v=77";
-import { DICT_BASICA }                       from "./victoria-dictionaries.js?v=77";
+import { normalizar }                        from "./victoria-utils.js?v=78";
+import { detectarZona }                      from "./victoria-zones.js?v=78";
+import { detectarCuadros, detectarLateral }  from "./victoria-dictionaries.js?v=78";
+import { DICT_BASICA }                       from "./victoria-dictionaries.js?v=78";
 import {
   obtenerFrase,
   FRASES_PRECIO,
@@ -37,16 +37,16 @@ import {
   FRASE_COMO_TRABAJAMOS_ONLINE,
   FRASE_CIERRE_METODOLOGIA,
   FRASE_DURACION_UNIFICADA,
-} from "./victoria-phrases.js?v=77";
-import { esPPP }                             from "./victoria-breeds.js?v=77";
-import { decidirRespuesta, tieneVocabularioReconocible, tieneKeywordsAgresion } from "./victoria-matching.js?v=77";
-import { renderAgenda }                      from "./agenda.js?v=77";
+} from "./victoria-phrases.js?v=78";
+import { esPPP }                             from "./victoria-breeds.js?v=78";
+import { decidirRespuesta, tieneVocabularioReconocible, tieneKeywordsAgresion } from "./victoria-matching.js?v=78";
+import { renderAgenda }                      from "./agenda.js?v=78";
 import {
   buscarOCrearClientePorTelefono,
   reservarLlamada,
   obtenerSlotsDisponibles,
-}                                            from "./supabase.js?v=77";
-import { IA_FALLBACK_CONFIG }                from "./victoria-ai-config.js?v=77";
+}                                            from "./supabase.js?v=78";
+import { IA_FALLBACK_CONFIG }                from "./victoria-ai-config.js?v=78";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIGURACIÓN
@@ -167,9 +167,26 @@ export async function start() {
   // Leer ?origen=X — tracking de canal de captación
   // Valores válidos: whatsapp, instagram, mail, paseos. Otros → null (= Directo)
   const origenRaw = (params.get("origen") || "").toLowerCase().trim();
-  const ORIGENES_VALIDOS = ["whatsapp", "instagram", "mail", "paseos"];
+  const ORIGENES_VALIDOS = ["whatsapp", "instagram", "mail", "paseos", "isla"];
   if (ORIGENES_VALIDOS.includes(origenRaw)) {
     state.origen = origenRaw;
+  } else {
+    // Sin ?origen= válido: deducir el canal de gclid o del referrer.
+    // Prefijo ref_ = deducido (no marcado en el enlace). No cambia el saludo,
+    // que solo reacciona a whatsapp/instagram/mail.
+    try {
+      if (params.get("gclid")) {
+        state.origen = "ref_ads";
+      } else if (document.referrer) {
+        const h = new URL(document.referrer).hostname;
+        if (/(^|\.)google\./.test(h))                state.origen = "ref_google";
+        else if (/perrosdelaisla\.com$/.test(h))     state.origen = "ref_web_com";
+        else if (/perrosdelaisla\.es$/.test(h) && !/^hablemos\./.test(h)) state.origen = "ref_web_es";
+        else if (/instagram\./.test(h))              state.origen = "ref_instagram";
+        else if (/facebook\.|(^|\.)fb\./.test(h))    state.origen = "ref_facebook";
+        else if (!/^hablemos\./.test(h))             state.origen = "ref_otro";
+      }
+    } catch (_) { /* sin origen: queda null = Directo */ }
   }
 
   // Leer ?prueba=1 — marca esta sesión como prueba para que NO cuente en stats
@@ -2199,7 +2216,7 @@ async function _iniciarLlamada() {
 
   // Import dinámico: el bundle de llamada.js solo se carga si el lead
   // efectivamente entra al flujo de catch-all y pulsa el CTA.
-  const { renderLlamada } = await import("./llamada.js?v=77");
+  const { renderLlamada } = await import("./llamada.js?v=78");
 
   await renderLlamada(
     contenedor,
