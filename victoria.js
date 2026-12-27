@@ -20,10 +20,10 @@
  *   s9  datos cliente · s10/s11 confirmación reserva · s12 confirmación final
  */
 
-import { normalizar }                        from "./victoria-utils.js?v=78";
-import { detectarZona }                      from "./victoria-zones.js?v=78";
-import { detectarCuadros, detectarLateral }  from "./victoria-dictionaries.js?v=78";
-import { DICT_BASICA }                       from "./victoria-dictionaries.js?v=78";
+import { normalizar }                        from "./victoria-utils.js?v=79";
+import { detectarZona }                      from "./victoria-zones.js?v=79";
+import { detectarCuadros, detectarLateral }  from "./victoria-dictionaries.js?v=79";
+import { DICT_BASICA }                       from "./victoria-dictionaries.js?v=79";
 import {
   obtenerFrase,
   FRASES_PRECIO,
@@ -37,16 +37,16 @@ import {
   FRASE_COMO_TRABAJAMOS_ONLINE,
   FRASE_CIERRE_METODOLOGIA,
   FRASE_DURACION_UNIFICADA,
-} from "./victoria-phrases.js?v=78";
-import { esPPP }                             from "./victoria-breeds.js?v=78";
-import { decidirRespuesta, tieneVocabularioReconocible, tieneKeywordsAgresion } from "./victoria-matching.js?v=78";
-import { renderAgenda }                      from "./agenda.js?v=78";
+} from "./victoria-phrases.js?v=79";
+import { esPPP }                             from "./victoria-breeds.js?v=79";
+import { decidirRespuesta, tieneVocabularioReconocible, tieneKeywordsAgresion } from "./victoria-matching.js?v=79";
+import { renderAgenda }                      from "./agenda.js?v=79";
 import {
   buscarOCrearClientePorTelefono,
   reservarLlamada,
   obtenerSlotsDisponibles,
-}                                            from "./supabase.js?v=78";
-import { IA_FALLBACK_CONFIG }                from "./victoria-ai-config.js?v=78";
+}                                            from "./supabase.js?v=79";
+import { IA_FALLBACK_CONFIG }                from "./victoria-ai-config.js?v=79";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIGURACIÓN
@@ -196,6 +196,10 @@ export async function start() {
     state.prueba = true;
   }
 
+  // Leer ?ir=llamada — enlace directo a la reserva de llamada (guías). Equivale
+  // a pulsar "Reservar una llamada con el equipo" nada más entrar.
+  const irALlamada = (params.get("ir") || "").toLowerCase().trim() === "llamada";
+
   // ── ADICIÓN: intentar restaurar sesión previa (Bug A) ──
   // Solo si NO viene con token (flujo Vicky) ni con prueba=1.
   // Si la URL trae token, descartamos cualquier storage previo: el flujo
@@ -223,7 +227,10 @@ export async function start() {
         // Repintar y re-disparar el widget pendiente del paso
         _repintarHistorial();
         _actualizarProgreso();
-        await _redispararPasoActual();
+        // Con ?ir=llamada se conserva lo hablado, pero se abre la llamada en
+        // vez del paso que quedó pendiente.
+        if (irALlamada) await _iniciarLlamada();
+        else await _redispararPasoActual();
         return;
       } else {
         // Tema distinto → descartar el viejo, flujo limpio
@@ -246,11 +253,14 @@ export async function start() {
 
   _registrarTurno("victoria", bienvenida);
   _mostrarVictoria(bienvenida);
-  _mostrarBotonesArranque();
+  if (irALlamada) _elegirLlamadaArranque();
+  else _mostrarBotonesArranque();
   state.current_step = "s_inicio";
   _actualizarProgreso();
   // ── ADICIÓN 2: crear sesión de tracking (async, no bloquea) ──
-  _crearSesionTracking();
+  const tracking = _crearSesionTracking();
+  // En el enlace directo la sesión aún no existía al elegir: se anota al crearse.
+  if (irALlamada) tracking.then(() => _actualizarSesion({ arranque_boton: "llamada" }));
 }
 
 /**
@@ -1310,17 +1320,7 @@ function _mostrarBotonesArranque() {
     },
     {
       label: "Reservar una llamada con el equipo",
-      onClick: async () => {
-        _mostrarCliente("Reservar una llamada con el equipo");
-        _registrarTurno("cliente", "Reservar una llamada con el equipo");
-        _actualizarSesion({ arranque_boton: "llamada" });
-        _mostrarTyping(true);
-        setTimeout(async () => {
-          _mostrarTyping(false);
-          await _iniciarLlamada();   // flujo de llamada existente (llamada.js)
-          _actualizarProgreso();
-        }, TYPING_DELAY);
-      },
+      onClick: _elegirLlamadaArranque,
     },
   ];
   if (!_chatEl || !_twEl) return;
@@ -1340,6 +1340,22 @@ function _mostrarBotonesArranque() {
   });
   _chatEl.insertBefore(wrap, _twEl);
   _scrollAbajo();
+}
+
+/**
+ * Camino B del arranque: abre el flujo de llamada. Lo usan el botón de la
+ * pantalla inicial y el enlace directo ?ir=llamada.
+ */
+function _elegirLlamadaArranque() {
+  _mostrarCliente("Reservar una llamada con el equipo");
+  _registrarTurno("cliente", "Reservar una llamada con el equipo");
+  _actualizarSesion({ arranque_boton: "llamada" });
+  _mostrarTyping(true);
+  setTimeout(async () => {
+    _mostrarTyping(false);
+    await _iniciarLlamada();   // flujo de llamada existente (llamada.js)
+    _actualizarProgreso();
+  }, TYPING_DELAY);
 }
 
 function _mostrarChipsArranque() {
@@ -2216,7 +2232,7 @@ async function _iniciarLlamada() {
 
   // Import dinámico: el bundle de llamada.js solo se carga si el lead
   // efectivamente entra al flujo de catch-all y pulsa el CTA.
-  const { renderLlamada } = await import("./llamada.js?v=78");
+  const { renderLlamada } = await import("./llamada.js?v=79");
 
   await renderLlamada(
     contenedor,

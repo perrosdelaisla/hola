@@ -31,7 +31,7 @@ Tablas Supabase usadas: `clientes`, `perros`, `citas`, `conversaciones`, `sesion
 El UI público es un chat de un solo "viewport": splash de bienvenida → barra de progreso → conversación → input fijo abajo. No hay pestañas ni rutas. Toda la lógica conversacional vive en módulos JS que se importan desde [victoria.js](victoria.js).
 
 ### Núcleo
-- **[victoria.js](victoria.js)** · orquestador principal. Máquina de estados `s0 → s12` (zona, nombre, datos del perro, problema, gravedad mordida, protocolo, agenda, slot, datos cliente, confirmación). **Ya NO hay paso de pago ni captura de comprobante ni widget de pago**: tras elegir slot, `s9` captura nombre/teléfono (+email si online) y `s12` confirma la cita directo (`_confirmarCitaSinPago` → `_procesarS12_Confirmacion`), naciendo con seña PENDIENTE. (Los procesadores `_procesarS10_Pago`/`_procesarS11_Captura` se conservan inertes solo por compatibilidad al restaurar sesiones antiguas.) Renderiza burbujas en el DOM, gestiona typing indicator, inserta la agenda como burbuja, persiste en Supabase, dispara las notificaciones a Carlos. Lee parámetros de URL: `?tema=` (preselección desde la app de Paseos), `?origen=` (canal de captación) y `?prueba=1` (sesión que no cuenta en stats).
+- **[victoria.js](victoria.js)** · orquestador principal. Máquina de estados `s0 → s12` (zona, nombre, datos del perro, problema, gravedad mordida, protocolo, agenda, slot, datos cliente, confirmación). **Ya NO hay paso de pago ni captura de comprobante ni widget de pago**: tras elegir slot, `s9` captura nombre/teléfono (+email si online) y `s12` confirma la cita directo (`_confirmarCitaSinPago` → `_procesarS12_Confirmacion`), naciendo con seña PENDIENTE. (Los procesadores `_procesarS10_Pago`/`_procesarS11_Captura` se conservan inertes solo por compatibilidad al restaurar sesiones antiguas.) Renderiza burbujas en el DOM, gestiona typing indicator, inserta la agenda como burbuja, persiste en Supabase, dispara las notificaciones a Carlos. Lee parámetros de URL: `?tema=` (preselección desde la app de Paseos), `?origen=` (canal de captación), `?ir=llamada` (abre directo la reserva de llamada; lo usan las guías) y `?prueba=1` (sesión que no cuenta en stats).
 - **[victoria-utils.js](victoria-utils.js)** · `normalizar()`, `expandirAbreviaturas()` (mapa WhatsApp: `tng→tengo`, `xq→porque`, etc.), `contieneKeyword()`, `filtrarHits()`. Toda comparación de texto pasa por aquí.
 
 ### Detección
@@ -58,7 +58,7 @@ El UI público es un chat de un solo "viewport": splash de bienvenida → barra 
 - **[admin/manifest.json](admin/manifest.json)** + **[admin/sw.js](admin/sw.js)** · permiten instalar el panel como app en Android/iOS. El service worker es deliberadamente network-only — los cambios se ven al instante sin invalidar caché.
 
 ### Otros
-- **[index.html](index.html)** · estructura del splash + chat + input fijo. Importa `./victoria.js?v=78` (la query `?v=` se incrementa para invalidar caché en clientes).
+- **[index.html](index.html)** · estructura del splash + chat + input fijo. Importa `./victoria.js?v=79` (la query `?v=` se incrementa para invalidar caché en clientes).
 - **[styles.css](styles.css)** · estilos del chat público.
 
 ---
@@ -156,7 +156,7 @@ VictorIA tiene respuestas hardcoded en `FRASES_LATERALES` ([victoria-phrases.js]
 
 - **Consultar antes de cambios importantes**: refactors, ediciones que tocan varios archivos, eliminación de funcionalidad. Charly revisa antes de confirmar.
 - **Mantener el estilo de código existente**. NO introducir TypeScript, NO introducir frameworks (React, Vue, etc.), NO introducir bundlers (Vite, webpack). El proyecto es vanilla ES6 modules y se sirve tal cual desde GitHub Pages.
-- **Versionado de caché**: cuando edites HTML/CSS/JS que cargan los clientes, gestionar versiones para evitar caché viejo. El patrón actual es `import { start } from './victoria.js?v=78';` en [index.html](index.html) — incrementar el `?v=` cuando haya cambios sustanciales que el cliente deba refrescar inmediatamente. El service worker del admin es network-only por diseño y no necesita esto.
+- **Versionado de caché**: cuando edites HTML/CSS/JS que cargan los clientes, gestionar versiones para evitar caché viejo. El patrón actual es `import { start } from './victoria.js?v=79';` en [index.html](index.html) — incrementar el `?v=` cuando haya cambios sustanciales que el cliente deba refrescar inmediatamente. El service worker del admin es network-only por diseño y no necesita esto.
 - **Imports relativos** con `./...js` (módulos ES6 nativos en navegador — la extensión `.js` es obligatoria).
 - **No añadir dependencias** sin pedirlo. Si algo se puede hacer con la plataforma web (fetch, Canvas API, IntersectionObserver…), se hace así.
 - **Comentarios**: el código actual tiene comentarios extensos en cabeceras de fichero y secciones — respetar ese estilo cuando edites archivos existentes. En código nuevo, solo comentar el "por qué" cuando no sea obvio.
@@ -216,8 +216,8 @@ node bump-version.js <nueva-version>
 Ejemplo: `node bump-version.js 52`
 
 Esto actualiza todas las refs `?v=N` en cadena:
-- `index.html` → carga `victoria.js?v=78`
-- `victoria.js` → importa `agenda.js?v=78`, `supabase.js?v=78`, etc.
+- `index.html` → carga `victoria.js?v=79`
+- `victoria.js` → importa `agenda.js?v=79`, `supabase.js?v=79`, etc.
 - Archivos hijos (`agenda.js`, `llamada.js`, `victoria-matching.js`,
   `victoria-breeds.js`, `victoria-dictionaries.js`) → sus imports
   internos también pasan a `?v=52`.
