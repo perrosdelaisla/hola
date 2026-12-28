@@ -444,24 +444,13 @@ export async function obtenerSlotsLlamadasDisponibles() {
  * @throws Si la búsqueda o la creación fallan (red / RLS / etc.).
  */
 export async function buscarOCrearClientePorTelefono(telefono, datos) {
-  // 1) Buscar — exact match en columna telefono
-  const filas = await supa(
-    `clientes?telefono=eq.${encodeURIComponent(telefono)}&select=id&limit=1`
-  );
-  if (filas && filas.length > 0) {
-    return filas[0].id;
-  }
-
-  // 2) Crear — estado='consulta' por defecto
-  const body = {
-    nombre:   datos.nombre,
-    telefono: datos.telefono,
-    estado:   'consulta',
-  };
-  if (datos.zona) body.zona = datos.zona;
-
-  const creado = await supa('clientes', 'POST', body);
-  const id = creado?.[0]?.id;
+  // La búsqueda y el alta se hacen dentro de la base: la clave pública ya no
+  // puede leer clientes. Devuelve el uuid como texto.
+  const id = await supa('rpc/victoria_cliente_por_telefono', 'POST', {
+    p_telefono: telefono,
+    p_nombre:   datos.nombre,
+    p_zona:     datos.zona || null,
+  });
   if (!id) throw new Error('No se pudo crear el cliente');
   return id;
 }

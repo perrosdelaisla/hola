@@ -58,7 +58,7 @@ El UI público es un chat de un solo "viewport": splash de bienvenida → barra 
 - **[admin/manifest.json](admin/manifest.json)** + **[admin/sw.js](admin/sw.js)** · permiten instalar el panel como app en Android/iOS. El service worker es deliberadamente network-only — los cambios se ven al instante sin invalidar caché.
 
 ### Otros
-- **[index.html](index.html)** · estructura del splash + chat + input fijo. Importa `./victoria.js?v=79` (la query `?v=` se incrementa para invalidar caché en clientes).
+- **[index.html](index.html)** · estructura del splash + chat + input fijo. Importa `./victoria.js?v=80` (la query `?v=` se incrementa para invalidar caché en clientes).
 - **[styles.css](styles.css)** · estilos del chat público.
 
 ---
@@ -156,7 +156,7 @@ VictorIA tiene respuestas hardcoded en `FRASES_LATERALES` ([victoria-phrases.js]
 
 - **Consultar antes de cambios importantes**: refactors, ediciones que tocan varios archivos, eliminación de funcionalidad. Charly revisa antes de confirmar.
 - **Mantener el estilo de código existente**. NO introducir TypeScript, NO introducir frameworks (React, Vue, etc.), NO introducir bundlers (Vite, webpack). El proyecto es vanilla ES6 modules y se sirve tal cual desde GitHub Pages.
-- **Versionado de caché**: cuando edites HTML/CSS/JS que cargan los clientes, gestionar versiones para evitar caché viejo. El patrón actual es `import { start } from './victoria.js?v=79';` en [index.html](index.html) — incrementar el `?v=` cuando haya cambios sustanciales que el cliente deba refrescar inmediatamente. El service worker del admin es network-only por diseño y no necesita esto.
+- **Versionado de caché**: cuando edites HTML/CSS/JS que cargan los clientes, gestionar versiones para evitar caché viejo. El patrón actual es `import { start } from './victoria.js?v=80';` en [index.html](index.html) — incrementar el `?v=` cuando haya cambios sustanciales que el cliente deba refrescar inmediatamente. El service worker del admin es network-only por diseño y no necesita esto.
 - **Imports relativos** con `./...js` (módulos ES6 nativos en navegador — la extensión `.js` es obligatoria).
 - **No añadir dependencias** sin pedirlo. Si algo se puede hacer con la plataforma web (fetch, Canvas API, IntersectionObserver…), se hace así.
 - **Comentarios**: el código actual tiene comentarios extensos en cabeceras de fichero y secciones — respetar ese estilo cuando edites archivos existentes. En código nuevo, solo comentar el "por qué" cuando no sea obvio.
@@ -165,6 +165,7 @@ VictorIA tiene respuestas hardcoded en `FRASES_LATERALES` ([victoria-phrases.js]
 
 - **Antes de cualquier `DELETE` o `UPDATE/PATCH` en Supabase**: hacer `SELECT` primero con el mismo filtro, mostrarme los datos afectados, y esperar mi OK. **Nunca confiar en UUIDs copiados sin verificar.**
 - La anon key vive en claro en [victoria.js](victoria.js):56 y [supabase.js](supabase.js):7. Es la clave pública de Supabase — cualquier seguridad real debe venir de RLS en la base de datos, no de ocultar la key.
+- **Victoria no lee clientes ni sesiones con la clave pública** (28/12/2026). Buscar o crear el cliente de una llamada va por `rpc/victoria_cliente_por_telefono` y el seguimiento por `rpc/victoria_actualizar_sesion`. No volver a añadir políticas de lectura abiertas para `anon`: dejan los datos de los clientes a la vista de cualquiera. En las altas (`clientes`, `perros`, `citas`, `conversaciones`, `llamadas_solicitadas`, `sesiones`) la respuesta con el `id` funciona porque quien inserta ve solo la fila que acaba de crear.
 - Cuando añadas una tabla o columna nueva, asegúrate de que las políticas RLS la dejan accesible (o no) desde la anon key, según el caso.
 
 ### Despliegue
@@ -216,8 +217,8 @@ node bump-version.js <nueva-version>
 Ejemplo: `node bump-version.js 52`
 
 Esto actualiza todas las refs `?v=N` en cadena:
-- `index.html` → carga `victoria.js?v=79`
-- `victoria.js` → importa `agenda.js?v=79`, `supabase.js?v=79`, etc.
+- `index.html` → carga `victoria.js?v=80`
+- `victoria.js` → importa `agenda.js?v=80`, `supabase.js?v=80`, etc.
 - Archivos hijos (`agenda.js`, `llamada.js`, `victoria-matching.js`,
   `victoria-breeds.js`, `victoria-dictionaries.js`) → sus imports
   internos también pasan a `?v=52`.

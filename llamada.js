@@ -3,7 +3,7 @@
    llamada.js — Mini-widget de reserva de llamada
    ═══════════════════════════════════════════ */
 
-import { obtenerSlotsLlamadasDisponibles } from './supabase.js?v=79';
+import { obtenerSlotsLlamadasDisponibles } from './supabase.js?v=80';
 
 /* ── ESTADO ── */
 let slotSeleccionado = null;

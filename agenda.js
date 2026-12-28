@@ -3,7 +3,7 @@
    agenda.js — Slots y selección de cita
    ═══════════════════════════════════════════ */
 
-import { obtenerSlotsDisponibles, obtenerSlotsConEstado } from './supabase.js?v=79';
+import { obtenerSlotsDisponibles, obtenerSlotsConEstado } from './supabase.js?v=80';
 
 /* ── ESTADO SELECCIÓN ── */
 let slotSeleccionado = null;

@@ -20,10 +20,10 @@
  *   s9  datos cliente · s10/s11 confirmación reserva · s12 confirmación final
  */
 
-import { normalizar }                        from "./victoria-utils.js?v=79";
-import { detectarZona }                      from "./victoria-zones.js?v=79";
-import { detectarCuadros, detectarLateral }  from "./victoria-dictionaries.js?v=79";
-import { DICT_BASICA }                       from "./victoria-dictionaries.js?v=79";
+import { normalizar }                        from "./victoria-utils.js?v=80";
+import { detectarZona }                      from "./victoria-zones.js?v=80";
+import { detectarCuadros, detectarLateral }  from "./victoria-dictionaries.js?v=80";
+import { DICT_BASICA }                       from "./victoria-dictionaries.js?v=80";
 import {
   obtenerFrase,
   FRASES_PRECIO,
@@ -37,16 +37,16 @@ import {
   FRASE_COMO_TRABAJAMOS_ONLINE,
   FRASE_CIERRE_METODOLOGIA,
   FRASE_DURACION_UNIFICADA,
-} from "./victoria-phrases.js?v=79";
-import { esPPP }                             from "./victoria-breeds.js?v=79";
-import { decidirRespuesta, tieneVocabularioReconocible, tieneKeywordsAgresion } from "./victoria-matching.js?v=79";
-import { renderAgenda }                      from "./agenda.js?v=79";
+} from "./victoria-phrases.js?v=80";
+import { esPPP }                             from "./victoria-breeds.js?v=80";
+import { decidirRespuesta, tieneVocabularioReconocible, tieneKeywordsAgresion } from "./victoria-matching.js?v=80";
+import { renderAgenda }                      from "./agenda.js?v=80";
 import {
   buscarOCrearClientePorTelefono,
   reservarLlamada,
   obtenerSlotsDisponibles,
-}                                            from "./supabase.js?v=79";
-import { IA_FALLBACK_CONFIG }                from "./victoria-ai-config.js?v=79";
+}                                            from "./supabase.js?v=80";
+import { IA_FALLBACK_CONFIG }                from "./victoria-ai-config.js?v=80";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIGURACIÓN
@@ -2232,7 +2232,7 @@ async function _iniciarLlamada() {
 
   // Import dinámico: el bundle de llamada.js solo se carga si el lead
   // efectivamente entra al flujo de catch-all y pulsa el CTA.
-  const { renderLlamada } = await import("./llamada.js?v=79");
+  const { renderLlamada } = await import("./llamada.js?v=80");
 
   await renderLlamada(
     contenedor,
@@ -3471,15 +3471,17 @@ function _actualizarSesion(cambios) {
   if (state.perro?.nombre)               payload.perro_nombre         = state.perro.nombre;
   if (state.mensajes_diagnostico?.length) payload.mensajes_diagnostico = state.mensajes_diagnostico;
 
-  fetch(`${SUPA_URL}/rest/v1/sesiones?id=eq.${state.sesion_id}`, {
-    method: "PATCH",
+  // Va por función de la base: la clave pública ya no puede leer ni modificar
+  // la tabla sesiones directamente.
+  fetch(`${SUPA_URL}/rest/v1/rpc/victoria_actualizar_sesion`, {
+    method: "POST",
     headers: {
       "apikey":        SUPA_KEY,
       "Authorization": `Bearer ${SUPA_KEY}`,
       "Content-Type":  "application/json",
       "Prefer":        "return=minimal",
     },
-    body: JSON.stringify(payload),
+    body: JSON.stringify({ p_id: state.sesion_id, p_cambios: payload }),
   }).catch(err => {
     console.warn("Tracking: fallo al actualizar sesión:", err);
   });
