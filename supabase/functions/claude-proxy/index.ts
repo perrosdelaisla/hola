@@ -11,7 +11,10 @@
 
 import "@supabase/functions-js/edge-runtime.d.ts";
 
-const ALLOWED_ORIGIN = "https://perrosdelaisla.github.io";
+const ALLOWED_ORIGINS = [
+  "https://hablemos.perrosdelaisla.es",
+  "https://perrosdelaisla.github.io",
+];
 const MODEL = "claude-sonnet-4-6";
 const MAX_TOKENS = 1024;
 const MAX_MESSAGES = 10; // tope defensivo contra historiales gigantes
@@ -92,7 +95,7 @@ Máximo 3-4 frases por respuesta. Mejor breves.`;
 // ─────────────────────────────────────────────────────────────────────────────
 
 const corsHeaders = {
-  "Access-Control-Allow-Origin": ALLOWED_ORIGIN,
+  "Access-Control-Allow-Origin": ALLOWED_ORIGINS[0],
   "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization",
   "Access-Control-Max-Age": "86400",
@@ -162,7 +165,7 @@ function parseBody(raw: unknown): { messages: Msg[] } | { error: string } {
 // HANDLER
 // ─────────────────────────────────────────────────────────────────────────────
 
-Deno.serve(async (req: Request) => {
+async function handle(req: Request): Promise<Response> {
   // 1. Preflight CORS
   if (req.method === "OPTIONS") {
     return new Response(null, { status: 204, headers: corsHeaders });
@@ -170,7 +173,7 @@ Deno.serve(async (req: Request) => {
 
   // 2. Origin estricto
   const origin = req.headers.get("origin") ?? "";
-  if (origin !== ALLOWED_ORIGIN) {
+  if (!ALLOWED_ORIGINS.includes(origin)) {
     return jsonResponse({ error: "Origen no permitido" }, 403);
   }
 
@@ -244,4 +247,14 @@ Deno.serve(async (req: Request) => {
     stop_reason: data.stop_reason,
     usage: data.usage,
   });
+}
+
+// CORS exige devolver exactamente el origen que hizo la petición.
+Deno.serve(async (req: Request) => {
+  const res = await handle(req);
+  const origin = req.headers.get("origin") ?? "";
+  if (ALLOWED_ORIGINS.includes(origin)) {
+    res.headers.set("Access-Control-Allow-Origin", origin);
+  }
+  return res;
 });
