@@ -58,7 +58,7 @@ El UI público es un chat de un solo "viewport": splash de bienvenida → barra 
 - **[admin/manifest.json](admin/manifest.json)** + **[admin/sw.js](admin/sw.js)** · permiten instalar el panel como app en Android/iOS. El service worker es deliberadamente network-only — los cambios se ven al instante sin invalidar caché.
 
 ### Otros
-- **[index.html](index.html)** · estructura del splash + chat + input fijo. Importa `./victoria.js?v=80` (la query `?v=` se incrementa para invalidar caché en clientes).
+- **[index.html](index.html)** · estructura del splash + chat + input fijo. Importa `./victoria.js?v=81` (la query `?v=` se incrementa para invalidar caché en clientes).
 - **[styles.css](styles.css)** · estilos del chat público.
 
 ---
@@ -109,8 +109,8 @@ Cuando edites strings o añadas frases nuevas, escríbelas en el mismo registro:
 
 ### Protocolos de negocio
 
-- **Tarifa primera clase: 90€ presencial / 75€ online.** Pack de 4 clases: 300€ presencial / 240€ online (ahorro 60€).
-- **Seña de reserva: 45€** (50% de la primera clase presencial), por **Bizum**. **VictorIA NO la cobra dentro del chat**: la cita se confirma con seña PENDIENTE y es Carlos quien coordina el Bizum después (ver mensaje listo-para-WhatsApp en `_notificarCarlos`). El resto se paga en mano el día de la clase.
+- **Tarifa primera clase: 100€ presencial / 80€ online.** Pack de 4 clases: 350€ presencial / 280€ online. Pack de 8: 650€ presencial / 520€ online.
+- **Seña de reserva: 50€ presencial / 40€ online** (50% de la primera clase), por **Bizum**. **VictorIA NO la cobra dentro del chat**: la cita se confirma con seña PENDIENTE y es Carlos quien coordina el Bizum después (ver mensaje listo-para-WhatsApp en `_notificarCarlos`). El resto se paga en mano el día de la clase.
 - **Dos números, dos roles distintos** — esto es crítico para el flujo de VictorIA:
   - **`622 922 173` — línea PÚBLICA del negocio.** Es la línea de captación y soporte general. **VictorIA la usa en TODO mensaje conversacional**: derivaciones, fallbacks (`_fallbackHumano`), errores técnicos, y la confirmación final de la cita. Es el único número que sale por boca de VictorIA en mensajes de chat.
   - **`653 591 301` — línea PRIVADA de Carlos (personal del adiestrador).** **VictorIA NUNCA lo expone en el chat.** El `653` solo aparece dentro del **mensaje listo-para-WhatsApp** que arma `_notificarCarlos` ([victoria.js](victoria.js):2506) y que Carlos copia/pega y envía él mismo al cliente para coordinar el Bizum de la seña. Es decir, el cliente recibe el `653` **por WhatsApp de Carlos**, no del bot. Carlos también usa este número para conversar manualmente con clientes activos tras la notificación ntfy — ese **traspaso de canal lo ejecuta él desde su móvil**, no VictorIA.
@@ -156,7 +156,7 @@ VictorIA tiene respuestas hardcoded en `FRASES_LATERALES` ([victoria-phrases.js]
 
 - **Consultar antes de cambios importantes**: refactors, ediciones que tocan varios archivos, eliminación de funcionalidad. Charly revisa antes de confirmar.
 - **Mantener el estilo de código existente**. NO introducir TypeScript, NO introducir frameworks (React, Vue, etc.), NO introducir bundlers (Vite, webpack). El proyecto es vanilla ES6 modules y se sirve tal cual desde GitHub Pages.
-- **Versionado de caché**: cuando edites HTML/CSS/JS que cargan los clientes, gestionar versiones para evitar caché viejo. El patrón actual es `import { start } from './victoria.js?v=80';` en [index.html](index.html) — incrementar el `?v=` cuando haya cambios sustanciales que el cliente deba refrescar inmediatamente. El service worker del admin es network-only por diseño y no necesita esto.
+- **Versionado de caché**: cuando edites HTML/CSS/JS que cargan los clientes, gestionar versiones para evitar caché viejo. El patrón actual es `import { start } from './victoria.js?v=81';` en [index.html](index.html) — incrementar el `?v=` cuando haya cambios sustanciales que el cliente deba refrescar inmediatamente. El service worker del admin es network-only por diseño y no necesita esto.
 - **Imports relativos** con `./...js` (módulos ES6 nativos en navegador — la extensión `.js` es obligatoria).
 - **No añadir dependencias** sin pedirlo. Si algo se puede hacer con la plataforma web (fetch, Canvas API, IntersectionObserver…), se hace así.
 - **Comentarios**: el código actual tiene comentarios extensos en cabeceras de fichero y secciones — respetar ese estilo cuando edites archivos existentes. En código nuevo, solo comentar el "por qué" cuando no sea obvio.
@@ -217,8 +217,8 @@ node bump-version.js <nueva-version>
 Ejemplo: `node bump-version.js 52`
 
 Esto actualiza todas las refs `?v=N` en cadena:
-- `index.html` → carga `victoria.js?v=80`
-- `victoria.js` → importa `agenda.js?v=80`, `supabase.js?v=80`, etc.
+- `index.html` → carga `victoria.js?v=81`
+- `victoria.js` → importa `agenda.js?v=81`, `supabase.js?v=81`, etc.
 - Archivos hijos (`agenda.js`, `llamada.js`, `victoria-matching.js`,
   `victoria-breeds.js`, `victoria-dictionaries.js`) → sus imports
   internos también pasan a `?v=52`.

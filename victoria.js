@@ -20,10 +20,10 @@
  *   s9  datos cliente · s10/s11 confirmación reserva · s12 confirmación final
  */
 
-import { normalizar }                        from "./victoria-utils.js?v=80";
-import { detectarZona }                      from "./victoria-zones.js?v=80";
-import { detectarCuadros, detectarLateral }  from "./victoria-dictionaries.js?v=80";
-import { DICT_BASICA }                       from "./victoria-dictionaries.js?v=80";
+import { normalizar }                        from "./victoria-utils.js?v=81";
+import { detectarZona }                      from "./victoria-zones.js?v=81";
+import { detectarCuadros, detectarLateral }  from "./victoria-dictionaries.js?v=81";
+import { DICT_BASICA }                       from "./victoria-dictionaries.js?v=81";
 import {
   obtenerFrase,
   FRASES_PRECIO,
@@ -37,16 +37,16 @@ import {
   FRASE_COMO_TRABAJAMOS_ONLINE,
   FRASE_CIERRE_METODOLOGIA,
   FRASE_DURACION_UNIFICADA,
-} from "./victoria-phrases.js?v=80";
-import { esPPP }                             from "./victoria-breeds.js?v=80";
-import { decidirRespuesta, tieneVocabularioReconocible, tieneKeywordsAgresion } from "./victoria-matching.js?v=80";
-import { renderAgenda }                      from "./agenda.js?v=80";
+} from "./victoria-phrases.js?v=81";
+import { esPPP }                             from "./victoria-breeds.js?v=81";
+import { decidirRespuesta, tieneVocabularioReconocible, tieneKeywordsAgresion } from "./victoria-matching.js?v=81";
+import { renderAgenda }                      from "./agenda.js?v=81";
 import {
   buscarOCrearClientePorTelefono,
   reservarLlamada,
   obtenerSlotsDisponibles,
-}                                            from "./supabase.js?v=80";
-import { IA_FALLBACK_CONFIG }                from "./victoria-ai-config.js?v=80";
+}                                            from "./supabase.js?v=81";
+import { IA_FALLBACK_CONFIG }                from "./victoria-ai-config.js?v=81";
 
 // ─────────────────────────────────────────────────────────────────────────────
 // CONFIGURACIÓN
@@ -2121,7 +2121,7 @@ async function _procesarS12_Confirmacion(_texto) {
         : "en tu domicilio";
 
     return `¡Listo! Tu cita queda confirmada para el ${slot?.label ?? "día acordado"}, ${modalidad}. ` +
-      `El adiestrador se va a comunicar contigo y te pedirá una seña de 45€ por Bizum para asegurar el horario. ` +
+      `El adiestrador se va a comunicar contigo y te pedirá una seña de ${state.modalidad_final === "online" ? "40" : "50"}€ por Bizum para asegurar el horario. ` +
       `Es por única vez y se descuenta del valor total de las clases. ` +
       `Si necesitas cambiar algo, escríbenos al 622 922 173. ¡Mucho ánimo con ${perro}!`;
   } catch (err) {
@@ -2143,8 +2143,8 @@ async function _iniciarAgenda() {
     abrio_agenda:          true,
   });
   // Recordatorio de valor antes de mostrar el widget
-  const modalidadLabel = state.modalidad_final === "online" ? "online (75€)" : "presencial (90€)";
-  const msgIntroAgenda = `Aquí tienes los horarios disponibles para tu primera clase ${modalidadLabel}. Reservas con seña de 45€.`;
+  const modalidadLabel = state.modalidad_final === "online" ? "online (80€)" : "presencial (100€)";
+  const msgIntroAgenda = `Aquí tienes los horarios disponibles para tu primera clase ${modalidadLabel}. Reservas con seña de ${state.modalidad_final === "online" ? "40" : "50"}€.`;
   _mostrarVictoria(msgIntroAgenda);
   _registrarTurno("victoria", msgIntroAgenda);
 
@@ -2232,7 +2232,7 @@ async function _iniciarLlamada() {
 
   // Import dinámico: el bundle de llamada.js solo se carga si el lead
   // efectivamente entra al flujo de catch-all y pulsa el CTA.
-  const { renderLlamada } = await import("./llamada.js?v=80");
+  const { renderLlamada } = await import("./llamada.js?v=81");
 
   await renderLlamada(
     contenedor,
@@ -2487,13 +2487,13 @@ async function _confirmarCitaSinPago() {
 
 function _mensajePrecio() {
   if (state.modalidad_final === "online") {
-    return `Te cuento los detalles. El valor de la clase suelta online es de 75€, y el del pack de 4 clases, 240€ (ahorras 60€). No hace falta que elijas ahora: reservas con una seña de 45€ (por Bizum o transferencia, que se descuenta del total) y en la primera clase, cuando ya conozcas al adiestrador, decides si haces el pack o solo esa clase, sin compromiso.
+    return `Te cuento los detalles. El valor de la clase suelta online es de 80€, el del pack de 4 clases, 280€ (ahorras 40€), y el del pack de 8 clases, 520€ (ahorras 120€). No hace falta que elijas ahora: reservas con una seña de 40€ (por Bizum o transferencia, que se descuenta del total) y en la primera clase, cuando ya conozcas al adiestrador, decides si haces el pack o solo esa clase, sin compromiso.
 
 Todas las clases incluyen el acompañamiento del equipo entre clases y acceso a tu app para seguir el progreso de tu perro.
 
 Puedes cancelar o cambiar la cita sin cargo avisando con al menos 48h de antelación; con menos de 48h, la seña no se devuelve.`;
   }
-  return `Te cuento los detalles. El valor de la clase suelta presencial es de 90€, y el del pack de 4 clases, 300€ (ahorras 60€). No hace falta que elijas ahora: reservas con una seña de 45€ (por Bizum o transferencia, que se descuenta del total) y en la primera clase, cuando ya conozcas al adiestrador, decides si haces el pack o solo esa clase, sin compromiso.
+  return `Te cuento los detalles. El valor de la clase suelta presencial es de 100€, el del pack de 4 clases, 350€ (ahorras 50€), y el del pack de 8 clases, 650€ (ahorras 150€). No hace falta que elijas ahora: reservas con una seña de 50€ (por Bizum o transferencia, que se descuenta del total) y en la primera clase, cuando ya conozcas al adiestrador, decides si haces el pack o solo esa clase, sin compromiso.
 
 Todas las clases incluyen el acompañamiento del equipo entre clases y acceso a tu app para seguir el progreso de tu perro.
 
@@ -2773,7 +2773,7 @@ async function _notificarCarlos() {
     "",
     "Soy Carlos, de Perros de la Isla. Tu cita está reservada.",
     "",
-    "Para asegurar el horario te pido una seña de 45€ por Bizum al 653 591 301 (concepto: tu nombre). Es por única vez y se descuenta del valor total de las clases.",
+    `Para asegurar el horario te pido una seña de ${state.modalidad_final === "online" ? "40" : "50"}€ por Bizum al 653 591 301 (concepto: tu nombre). Es por única vez y se descuenta del valor total de las clases.`,
     "",
     `📅 Día y hora: ${slotLabel}`,
     `🐕 Perro: ${perroTexto}`,
@@ -2785,7 +2785,7 @@ async function _notificarCarlos() {
     "",
     "Entre clases tienes consultas por WhatsApp con el adiestrador. Te enviamos videos de referencia para que tengas claro cómo practicar, y puedes mandarnos videos tuyos entrenando para que te vayamos corrigiendo. Así cada clase avanza sobre la anterior y aprovechamos al máximo el trabajo.",
     "",
-    "Si necesitas cambiar o cancelar, avísame con al menos 48h de antelación y lo reorganizamos sin problema. Con menos de 48h, la seña de 45€ no se devuelve.",
+    "Si necesitas cambiar o cancelar, avísame con al menos 48h de antelación y lo reorganizamos sin problema. Con menos de 48h, la seña no se devuelve.",
     "",
     "Cualquier duda hasta entonces, aquí estoy.",
     "",
@@ -2816,7 +2816,7 @@ async function _notificarCarlos() {
     `   "${reportadoTexto}"`,
     "",
     `📅 Slot: ${slot?.label ?? "—"}`,
-    `💰 Seña: 45€ — ⚠️ PENDIENTE — pedir por Bizum al cliente`,
+    `💰 Seña: ${state.modalidad_final === "online" ? "40" : "50"}€ — ⚠️ PENDIENTE — pedir por Bizum al cliente`,
     state.comprobante_url ? `📎 Comprobante: ${state.comprobante_url}` : "📎 Comprobante: no subido",
     "",
     `[Paso ${d?.log?.paso ?? "?"} | ${d?.log?.notas ?? ""}]`,

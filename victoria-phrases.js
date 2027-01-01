@@ -146,27 +146,27 @@ En la primera clase el adiestrador te dice el rango concreto para {perro} tras e
 
 export const FRASES_PRECIO = {
   presencial:
-    "El valor de la clase presencial es de 90€. También tenemos un pack de 4 clases por 300€ (ahorras 60€). " +
-    "La seña para reservar es de 45€ y se descuenta del total. " +
+    "El valor de la clase presencial es de 100€. También tenemos un pack de 4 clases por 350€ (ahorras 50€) y uno de 8 clases por 650€ (ahorras 150€). " +
+    "La seña para reservar es de 50€ y se descuenta del total. " +
     "Incluye el acompañamiento del equipo entre clases y acceso a tu app para seguir el progreso de tu perro.",
   online:
-    "El valor de la clase online es de 75€. También tenemos un pack de 4 clases por 240€ (ahorras 60€). " +
-    "La seña para reservar es de 45€ y se descuenta del total. " +
+    "El valor de la clase online es de 80€. También tenemos un pack de 4 clases por 280€ (ahorras 40€) y uno de 8 clases por 520€ (ahorras 120€). " +
+    "La seña para reservar es de 40€ y se descuenta del total. " +
     "Incluye el acompañamiento del equipo entre clases y acceso a tu app para seguir el progreso de tu perro.",
   sin_modalidad:
-    "Las clases presenciales son a 90€ y las online a 75€. Tenemos pack de 4 clases con 60€ de ahorro " +
-    "(300€ presencial, 240€ online). La seña para reservar es de 45€ y se descuenta del total. " +
+    "Las clases presenciales son a 100€ y las online a 80€. Tenemos pack de 4 clases " +
+    "(350€ presencial, 280€ online) y pack de 8 clases (650€ presencial, 520€ online). La seña para reservar es de 50€ presencial o 40€ online y se descuenta del total. " +
     "En todos los casos incluye el acompañamiento del equipo entre clases y acceso a tu app para seguir el progreso de tu perro. " +
     "Si seguimos, ahora mismo miramos cuál de las dos modalidades encaja mejor con el caso de tu perro.",
 };
 
 export const FRASES_PACK = {
   presencial:
-    "El pack son 4 clases por 300€ en vez de 360€ (90€ × 4). Te ahorras 60€ y además aseguras la continuidad " +
+    "El pack son 4 clases por 350€ en vez de 400€ (100€ × 4). Te ahorras 50€ y además aseguras la continuidad " +
     "del trabajo, que es lo que marca la diferencia en los resultados. La decisión la tomas en la primera clase " +
     "sin compromiso — si después de conocer al adiestrador prefieres ir clase a clase, perfecto también.",
   online:
-    "El pack online son 4 clases por 240€ en vez de 300€ (75€ × 4). Te ahorras 60€ y aseguras la continuidad. " +
+    "El pack online son 4 clases por 280€ en vez de 320€ (80€ × 4). Te ahorras 40€ y aseguras la continuidad. " +
     "Decides pack o clase suelta cuando conozcas al adiestrador, sin compromiso.",
 };
 
